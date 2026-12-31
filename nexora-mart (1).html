@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nexora Mart</title>
+<meta name="claude:search" content="Nexora Mart is a demo online shopping store with many product categories. Shoppers search, filter and sort items, add them to a cart and fill in a checkout form. Bright teal and marigold marketplace style.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7f6;--card:#fff;--ink:#10302e;--mute:#58716e;--teal:#0b6e69;--gold:#ffb627;--line:#d3e2df;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1f1e;--card:#16302e;--ink:#e8f4f2;--mute:#9bb8b4;--line:#28494642;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1f1e;--card:#16302e;--ink:#e8f4f2;--mute:#9bb8b4;--line:#284946;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--teal);color:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 4vw}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--teal);z-index:10}
+header b{font-size:1.5rem;font-weight:800;margin-right:auto}
+input,select,textarea,button{font:inherit;border-radius:8px;border:1px solid var(--line);padding:9px 12px;background:var(--card);color:var(--ink)}
+button{cursor:pointer;background:var(--gold);color:#1c1400;border:0;font-weight:800}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold)}
+#q{flex:1;min-width:180px;max-width:480px}
+main{padding:0 4vw 40px}
+.hero{background:var(--gold);color:#1c1400;margin:18px 0;padding:28px;border-radius:20px}
+.hero h1{margin:0;font-size:clamp(1.8rem,5vw,3.2rem);line-height:1.05;font-weight:800}
+nav{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}
+nav button{background:var(--card);color:var(--ink);white-space:nowrap}
+nav button[aria-pressed="true"]{background:var(--teal);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,45%),1fr));gap:14px;margin-top:12px}
+article{background:var(--card);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.pic{font-size:4rem;text-align:center;background:var(--bg);border-radius:10px;padding:14px}
+article h3{margin:0;font-size:1rem;font-weight:500}
+article strong{font-size:1.15rem;margin-top:auto}
+dialog{background:var(--card);color:var(--ink);border:0;border-radius:16px;width:min(440px,92vw);padding:20px}
+dialog::backdrop{background:#0008}
+.row{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.row span{flex:1}
+form input,form textarea{width:100%;margin-bottom:8px}
+a{color:inherit}article a{text-decoration:none}
+body.detail main>:not(#detail){display:none}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.big{font-size:9rem;display:grid;place-items:center;background:var(--card);border-radius:16px;min-height:280px}
+.big span{text-align:center}.big small{display:block;font-size:1rem}.big img{max-width:100%;max-height:460px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+@media(min-width:900px){.top{grid-template-columns:1.3fr 1fr}.hero{padding:60px 48px}}
+footer{text-align:center;color:var(--mute);padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <b>🛍️ Nexora Mart</b>
+  <input id="q" type="search" placeholder="Search products" aria-label="Search products">
+  <span id="who"></span>
+  <button id="open">Cart (<span id="count">0</span>)</button>
+</header>
+<main>
+  <section class="hero"><h1>Everything you need, one mart.</h1><p>Electronics, fashion, groceries and more. Cash on delivery.</p></section>
+  <nav id="cats" aria-label="Categories"></nav>
+  <select id="sort" aria-label="Sort products"><option value="">Featured</option><option value="1">Price: low to high</option><option value="-1">Price: high to low</option></select>
+  <div class="grid" id="grid"></div>
+  <section id="detail"></section>
+</main>
+<footer>© 2026 Nexora Mart. Demo store: no orders are sent or charged.</footer>
+<dialog id="box"></dialog>
+<dialog id="hi"><h2>🎉 Welcome offer: 10% off</h2><p>Sign in karein aur apne order par 10% discount paayein.</p><form id="join"><input id="nm" required placeholder="Aap ka naam"><input required placeholder="Email ya phone number"><button>Sign in</button></form><p><button type="button" id="skip">Abhi nahi</button></p></dialog>
+<script>
+const data=`Electronics|Laptop|💻|HP 15s:145000,HP Pavilion 14:185000,HP Victus Gaming:265000,Dell Latitude 5480:45000,Dell Inspiron 15:155000,Dell Latitude 5420:98000,Dell XPS 13:390000,Acer Aspire 5:135000,Acer Nitro V:255000,Asus VivoBook 15:140000,Asus TUF Gaming A15:275000,Lenovo IdeaPad Slim 3:130000,Lenovo ThinkPad E14:210000,Apple MacBook Air:320000,HP Chromebook 14:65000,Acer Chromebook 315:58000,Asus Chromebook CX1:60000,Lenovo Chromebook Duet:72000
+Electronics|Mobile phone|📱|Samsung Galaxy A16:52000,Samsung Galaxy S25:260000,Apple iPhone 16:300000,Xiaomi Redmi Note 14:55000,Infinix Hot 50:36000,Tecno Spark 30:34000,Vivo Y29:48000,Oppo A60:47000,Realme C75:45000
+Electronics|TV|📺|Samsung 43 inch Smart TV:95000,TCL 55 inch 4K TV:125000,Haier 32 inch LED TV:42000,Sony Bravia 55 inch:240000
+Electronics|Headphones earbuds|🎧|Sony WH-CH520:14000,JBL Tune 510BT:11000,Apple AirPods:42000,Audionic Airbud:4500
+Electronics|Watch|⌚|Apple Watch SE:85000,Samsung Galaxy Watch:65000,Zero Lifestyle Smartwatch:7000,Casio wrist watch:9500
+Electronics|Computer accessories|🖱️|Logitech wireless mouse:3200,Redragon keyboard:6500,HP LaserJet printer:62000,SanDisk USB 64 GB:1600
+Appliances|Kitchen and home appliance|🔌|Dawlance refrigerator:115000,Haier washing machine:58000,Orient air conditioner:145000,Philips blender:9500,Anex electric kettle:3500,GFC ceiling fan:8500
+Fashion|Clothes|👕|Men’s T-shirt:1299,Men’s shalwar kameez:3999,Women’s lawn suit:4500,Kids hoodie:1800,Denim jeans:2800
+Fashion|Shoes|👟|Bata formal shoes:5500,Servis sandals:2200,Nike running shoes:18000,Adidas sneakers:16000
+Grocery|Food|🛒|Basmati rice 5 kg:1999,Cooking oil 3 L:1750,Wheat flour 10 kg:1400,Tapal tea 900 g:1650,Nescafé coffee:1200,Honey:950
+Home|Furniture decor|🛋️|Sofa set:45999,Double bed:38000,Study table:12000,Bedsheet set:2599,LED lamp:899
+Beauty|Makeup skin hair|💄|Face wash:650,Lipstick:899,Perfume:3200,Sunscreen:1400,Hair dryer:2900
+Toys and sports|Games|⚽|Teddy bear:1500,Cricket bat:3800,Football:1800,Building blocks:2400,Cycle:28000
+Books|Stationery school|📚|Story book:600,Notebook pack:450,Pen set:350,School bag:2200`;
+const items=data.split("\n").flatMap(l=>{const [c,t,e,s]=l.split("|");return s.split(",").map(x=>{const [n,p]=x.split(":");return{c,t,e,n,price:+p}})});
+const $=id=>document.getElementById(id),rs=n=>"Rs "+n.toLocaleString("en-PK");
+let cat="All",cart={},member=false;
+try{cart=JSON.parse(localStorage.getItem("cart3"))||{}}catch(e){}
+const views=["Front","Keyboard","Left side","Right side","Back"],photos={};
+const info={"Dell Latitude 5480":{d:"A 14 inch business laptop for office work, study and online classes. It has a solid body, a comfortable keyboard and plenty of ports. It is an older model, usually sold used or refurbished, so check the battery and condition before buying.",s:{Processor:"Intel Core i5 or i7, 6th or 7th generation",RAM:"DDR4, upgradeable up to 32 GB",Storage:"SSD or hard drive, depending on unit",Display:"14 inch, HD or Full HD",Graphics:"Intel integrated (some units have NVIDIA)",Ports:"USB 3.0, USB-C, HDMI, VGA, LAN, card reader",Weight:"About 1.6 to 1.9 kg"}}};
+function pic(x,k){const p=(photos[x.n]||[])[k];return p?`<img src="${p}" alt="${x.n}, ${views[k]}">`:`<span>${x.e}<small>${views[k]} photo not added yet</small></span>`}
+function about(x){const f=info[x.n]||{d:`${x.n} in our ${x.t.toLowerCase()} range. Ask the seller for full specifications.`,s:{}};return`<p>${f.d}</p><table>${Object.entries({Category:x.c,Type:x.t,...f.s,Payment:"Cash on delivery"}).map(([a,b])=>`<tr><th>${a}</th><td>${b}</td></tr>`).join("")}</table><p><small>Price is a sample. Specs vary by unit, so confirm them with the seller.</small></p>`}
+function card(x){return`<article><a href="#p-${x.i}"><div class="pic">${x.e}</div><h3>${x.n}</h3></a><strong>${rs(x.price)}</strong><button data-add="${x.i}">Add to cart</button></article>`}
+function route(){
+  const m=location.hash.match(/^#p-(\d+)$/),x=m&&items[m[1]];
+  document.body.classList.toggle("detail",!!x);
+  if(!x){$("detail").innerHTML="";return}
+  const i=+m[1],rel=items.map((r,j)=>({...r,i:j})).filter(r=>r.t==x.t&&r.i!=i).slice(0,8);
+  $("detail").innerHTML=`<p><a href="#">‹ Back to all products</a></p><div class="top"><div><div class="big" id="big">${pic(x,0)}</div><div class="thumbs">${views.map((v,k)=>`<button data-view="${k}" data-item="${i}">${v}</button>`).join("")}</div></div><div><h1>${x.n}</h1><h2>${rs(x.price)}</h2><button data-add="${i}">Add to cart</button><h3>Product details</h3>${about(x)}</div></div><h2>Related products</h2><div class="grid">${rel.map(card).join("")}</div>`;
+  scrollTo(0,0);
+}
+function grid(){
+  const q=$("q").value.trim().toLowerCase(),s=+$("sort").value;
+  let list=items.map((x,i)=>({...x,i})).filter(x=>(cat=="All"||x.c==cat)&&q.split(/\s+/).every(w=>(x.n+" "+x.t+" "+x.c).toLowerCase().includes(w.length>3?w.replace(/s$/,""):w)));
+  if(s)list.sort((a,b)=>(a.price-b.price)*s);
+  $("grid").innerHTML=list.map(card).join("")||"<p>No products found. Try another word or category.</p>";
+}
+function nav(){$("cats").innerHTML=["All",...new Set(items.map(x=>x.c))].map(c=>`<button data-cat="${c}" aria-pressed="${c==cat}">${c}</button>`).join("")}
+function save(){
+  $("count").textContent=Object.values(cart).reduce((a,b)=>a+b,0);
+  try{localStorage.setItem("cart3",JSON.stringify(cart))}catch(e){}
+}
+function show(){
+  const keys=Object.keys(cart),total=keys.reduce((t,i)=>t+items[i].price*cart[i],0);
+  $("box").innerHTML=`<h2>Your cart</h2>`+(keys.length?keys.map(i=>`<div class="row"><span>${items[i].n}<br>${rs(items[i].price*cart[i])}</span><button data-q="${i}" data-d="-1" aria-label="Remove one">−</button>${cart[i]}<button data-q="${i}" data-d="1" aria-label="Add one">+</button></div>`).join("")+`<h3>Total: ${rs(member?Math.round(total*.9):total)}${member?" (10% off)":""}</h3><form><input required placeholder="Full name"><input required type="tel" placeholder="Phone number"><textarea required placeholder="Delivery address"></textarea><button>Place order</button></form>`:"<p>Your cart is empty. Add a product to start.</p>")+`<p><button data-close>Continue shopping</button></p>`;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const d=b.dataset;
+  if(d.add){cart[d.add]=(cart[d.add]||0)+1;save();b.textContent="Added ✓";setTimeout(()=>b.textContent="Add to cart",900)}
+  if(d.view)$("big").innerHTML=pic(items[d.item],+d.view);
+  if(d.cat){cat=d.cat;nav();grid()}
+  if(b.id=="open"){show();$("box").showModal()}
+  if(d.q){cart[d.q]+=+d.d;if(cart[d.q]<1)delete cart[d.q];save();show()}
+  if("close" in d)$("box").close();
+});
+document.addEventListener("submit",e=>{e.preventDefault();cart={};save();$("box").innerHTML="<h2>Order placed</h2><p>This is a demo, so nothing was actually sent or charged.</p><button data-close>Continue shopping</button>"});
+$("q").oninput=()=>{cat="All";location.hash="";nav();grid()};
+onhashchange=route;route();
+$("join").onsubmit=e=>{e.preventDefault();e.stopPropagation();member=true;$("who").textContent="Salam, "+$("nm").value;$("hi").close()};
+$("skip").onclick=()=>$("hi").close();
+$("hi").showModal();$("sort").onchange=grid;
+nav();grid();save();
+</script>
+</body>
+</html>
